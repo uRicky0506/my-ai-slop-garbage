@@ -1,0 +1,26 @@
+// -Pprobe を明示した開発・配布検証用。製品 JAR には入れない。
+sourceSets {
+    probe {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+tasks.named('compileProbeJava') { options.encoding = 'UTF-8' }
+tasks.register('probeJar', Jar) {
+    archiveBaseName = 'meltype-probe'
+    from sourceSets.probe.output
+    finalizedBy 'reobfProbeJar'
+}
+reobf { probeJar {} }
+minecraft.runs.client {
+    mods { meltypeprobe { source sourceSets.probe } }
+    property 'meltype.probe', 'missing'
+}
+tasks.matching { it.name == 'runClient' }.configureEach { dependsOn probeClasses }
+
+
+// AE2 の検証コードだけが Mojang 名に変換済みの AE2 JAR を参照する。
+if (hasProperty('ae2ProbeJar')) {
+    sourceSets.probe.java.srcDir 'src/ae2Probe/java'
+    dependencies { probeCompileOnly files(project.property('ae2ProbeJar')) }
+}

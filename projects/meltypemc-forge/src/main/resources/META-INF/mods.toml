@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="GPL-3.0"
+[[mods]]
+modId="meltypemc"
+version="1.0.8-zenzai.5"
+displayName="Meltype MC Zenzai"
+authors="araramaa"
+displayTest="IGNORE_ALL_VERSION"
+description="英日自動判定とローカルかな漢字変換"
+[[dependencies.meltypemc]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.10,48)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.meltypemc]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="CLIENT"

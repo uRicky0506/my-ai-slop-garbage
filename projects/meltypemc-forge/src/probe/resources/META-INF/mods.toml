@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="GPL-3.0"
+[[mods]]
+modId="meltypeprobe"
+version="1"
+displayName="Meltype test only"
+displayTest="IGNORE_ALL_VERSION"

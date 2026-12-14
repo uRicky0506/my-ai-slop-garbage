@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.oyasai.meltype.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["EmiKeyboardMixin", "TerminalSearchMixin"],
+  "injectors": {"defaultRequire": 1}
+}

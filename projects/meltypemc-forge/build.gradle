@@ -1,0 +1,110 @@
+import org.objectweb.asm.*
+import org.objectweb.asm.commons.*
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath 'org.ow2.asm:asm-commons:9.8' }
+}
+plugins { id 'net.minecraftforge.gradle' version '6.0.54' }
+group = 'net.oyasai.meltype'
+version = '1.0.8-zenzai.5'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        client {
+            workingDirectory file('run')
+            args '--mixin.config', 'meltypemc.mixins.json'
+            mods { meltypemc { source sourceSets.main } }
+        }
+    }
+}
+repositories {
+    if (findProperty('localRepo')) maven { url = file(project.property('localRepo')) }
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
+configurations { compiler; kotlinRuntime }
+def kotlinVersion = '2.4.20'
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
+    compiler "org.jetbrains.kotlin:kotlin-compiler-embeddable:$kotlinVersion"
+    kotlinRuntime("org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion") { transitive = false }
+    implementation files(configurations.kotlinRuntime)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
+}
+test { useJUnitPlatform() }
+
+// 開発用のモジュールに標準ライブラリを含める。配布時は jar の eachFile で除外する。
+processResources {
+    from({ zipTree(configurations.kotlinRuntime.singleFile) }) { include 'kotlin/**/*.class' }
+}
+
+// ForgeGradle の実行構成にも Kotlin の出力ディレクトリを渡す。
+['main','test'].each { name ->
+    def source = sourceSets[name]
+    def dest = file("build/classes/kotlin/$name")
+    def sources = fileTree("src/$name/kotlin") { include '**/*.kt' }
+    def compile = tasks.register("compile${name.capitalize()}Kotlin", JavaExec) {
+        classpath = configurations.compiler
+        mainClass = 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler'
+        inputs.files(sources, source.compileClasspath)
+        outputs.dir(dest)
+        doFirst {
+            def argFile = file("build/${name}.args")
+            argFile.parentFile.mkdirs()
+            def options = ['-no-stdlib','-no-reflect','-jdk-home',System.getProperty('java.home'),
+                 '-jvm-target','17','-classpath',source.compileClasspath.asPath,'-d',dest] + sources.files
+            if (name == 'test') options.add('-Xfriend-paths=' + file('build/classes/kotlin/main'))
+            argFile.setText(options.collect { '"' + it.toString().replace(File.separator, '/') + '"' }.join('\n'), 'UTF-8')
+            args '@' + argFile.absolutePath
+        }
+    }
+    source.output.classesDirs.from(files(dest).builtBy(compile))
+    tasks.named(source.classesTaskName) { dependsOn compile }
+}
+
+// 他の Kotlin MOD とパッケージが重複しないよう配布時だけ標準ライブラリを移動する。
+def privateClasses = file('build/privateClasses')
+tasks.register('relocateKotlin') {
+    dependsOn classes
+    inputs.files(sourceSets.main.output.classesDirs, configurations.kotlinRuntime)
+    outputs.dir(privateClasses)
+    doLast {
+        def remapper = new Remapper() {
+            String map(String n) { n.startsWith('kotlin/') ? 'net/oyasai/meltype/internal/' + n : n }
+        }
+        def trees = [sourceSets.main.output.classesDirs.asFileTree, zipTree(configurations.kotlinRuntime.singleFile)]
+        trees.each { tree ->
+            tree.matching { include '**/*.class'; exclude 'META-INF/**','module-info.class' }.each { f ->
+                def reader = new ClassReader(f.bytes)
+                def writer = new ClassWriter(0)
+                reader.accept(new ClassRemapper(writer, remapper), 0)
+                def dest = new File(privateClasses, remapper.map(reader.className) + '.class')
+                dest.parentFile.mkdirs()
+                dest.bytes = writer.toByteArray()
+            }
+        }
+    }
+}
+compileJava {
+    dependsOn compileMainKotlin
+    classpath += files('build/classes/kotlin/main')
+    options.compilerArgs += ['-proc:none']
+    options.encoding = 'UTF-8'
+}
+jar {
+    manifest.attributes('MixinConfigs': 'meltypemc.mixins.json')
+    dependsOn relocateKotlin
+    from(privateClasses)
+    eachFile { f ->
+        if (f.name.endsWith('.class') && !f.file.toPath().startsWith(privateClasses.toPath())) f.exclude()
+    }
+    from('LICENSE','THIRD_PARTY_NOTICES.md','KOTLIN-LICENSE.txt')
+    finalizedBy 'reobfJar'
+}
+
+
+if (hasProperty('probe')) apply from: 'probe.gradle'
