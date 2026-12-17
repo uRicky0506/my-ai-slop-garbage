@@ -6,7 +6,10 @@ AIを活用して作ったツール・スクリプト・実験作品の集積所
 
 ## Status
 
-Experimental / WIP. 現在、公開済みの作品はありません。
+Experimental / WIP. 現在、次の作品のソースを公開しています。
+
+- [AE2 Better Encoding（Forge 1.20.1）](projects/ae2-better-encoding-forge/)
+- [Meltype MC Zenzai 版（Forge 1.20.1）](projects/meltypemc-forge/)
 
 ## Policy
 
