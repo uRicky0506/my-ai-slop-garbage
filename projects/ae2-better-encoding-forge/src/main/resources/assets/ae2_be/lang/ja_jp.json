@@ -1,0 +1,6 @@
+{
+  "gui.ae2_be.secondary_requests.on": "二次処理結果リクエスト (有効)",
+  "gui.ae2_be.secondary_requests.off": "二次処理結果リクエスト (無効)",
+  "gui.ae2_be.secondary_requests.desc": "有効化で二次処理のリクエストを可能にする",
+  "tooltip.ae2_be.secondary_requests": "二次処理結果リクエスト: 有効"
+}

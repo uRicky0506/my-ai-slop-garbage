@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[47,48)"
+license = "MIT"
+
+[[mods]]
+modId = "ae2_be"
+version = "${file.jarVersion}"
+displayName = "AE2 Better Encoding"
+authors = "Ice_k875"
+description = "Allows requesting secondary outputs of AE2 processing patterns."
+
+[[dependencies.ae2_be]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.4.10,48)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ae2_be]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ae2_be]]
+modId = "ae2"
+mandatory = true
+versionRange = "[15.4.11,15.5)"
+ordering = "AFTER"
+side = "BOTH"

@@ -1,0 +1,59 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+group = 'com.example.ae2be'
+version = '1.1.0-forge-1.20.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        configureEach {
+            workingDirectory project.file("work/run-${name}")
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            args '--mixin.config', 'ae2_be.mixins.json'
+            mods { ae2_be { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', 'ae2_be'
+            mods { ae2_be { source sourceSets.test } }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://modmaven.dev/'
+        content { includeGroup 'appeng' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
+    implementation fg.deobf('appeng:appliedenergistics2-forge:15.4.11')
+    runtimeOnly fg.deobf('maven.modrinth:Ck4E7v7R:UD2nQxJx')
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach {
+    dependsOn 'createSrgToMcp'
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes(
+            'MixinConfigs': 'ae2_be.mixins.json',
+            'Implementation-Version': project.version)
+    finalizedBy 'reobfJar'
+}

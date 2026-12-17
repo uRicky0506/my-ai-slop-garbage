@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.example.ae2be.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PatternEncodingMenuMixin",
+    "PeatMenuMixin",
+    "WcwtMenuMixin",
+    "ProviderStateMixin",
+    "NetworkCraftingProvidersMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

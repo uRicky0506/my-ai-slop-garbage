@@ -1,0 +1,6 @@
+{
+  "gui.ae2_be.secondary_requests.on": "Secondary Output Requests (Enabled)",
+  "gui.ae2_be.secondary_requests.off": "Secondary Output Requests (Disabled)",
+  "gui.ae2_be.secondary_requests.desc": "Enable to allow requesting the secondary outputs of this pattern",
+  "tooltip.ae2_be.secondary_requests": "Secondary output requests: enabled"
+}
